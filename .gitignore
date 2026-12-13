@@ -1,0 +1,14 @@
+# Generated WebAssembly binaries (built in CI or locally via tools/build_wasm.sh)
+web/core/
+
+# Local build & test artifacts
+build/
+*.o
+*.exe
+test_core
+
+# Python & OS
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

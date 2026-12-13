@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#07090f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Neo Pétanque — WebAssembly 60 FPS</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="arcade-stage" class="arcade-root">
+    <header class="hud-bar">
+      <div class="hud-left">
+        <span class="neo-tag">NEO PÉTANQUE</span>
+        <span id="status-dot" class="status-dot idle"></span>
+        <span id="status-text" class="hud-title">Chargement…</span>
+      </div>
+      <div class="hud-right">
+        <span id="gamepad-badge" class="hud-pill hud-pill-pad hidden" title="Manettes connectées">🎮 0P</span>
+        <span id="fps-counter" class="hud-pill">60 FPS</span>
+        <button id="btn-audio" class="hud-btn active" type="button" title="Son" aria-label="Activer ou couper le son">🔊</button>
+        <button id="btn-crt" class="hud-btn" type="button" title="Filtre CRT" aria-label="Activer ou couper le filtre CRT">📺</button>
+        <button id="btn-touch-toggle" class="hud-btn" type="button" title="Commandes tactiles" aria-label="Afficher ou masquer les commandes tactiles">🎮</button>
+        <button id="btn-fullscreen" class="hud-btn" type="button" title="Plein écran" aria-label="Passer en plein écran">⛶</button>
+        <button id="btn-help" class="hud-btn" type="button" title="Commandes" aria-label="Afficher les commandes">?</button>
+      </div>
+    </header>
+
+    <main class="play-area">
+      <!-- Joystick tactile gauche (mobile) -->
+      <section class="pad-side pad-left" id="pad-left" aria-label="Joystick tactile">
+        <button class="sys-touch-btn sys-start landscape-only" data-btn="START" type="button">START / PAUSE</button>
+        <div id="virtual-stick" class="virtual-stick" role="application" aria-label="Joystick 8 directions">
+          <div class="stick-ring">
+            <span class="dir-marker dir-up">▲</span>
+            <span class="dir-marker dir-down">▼</span>
+            <span class="dir-marker dir-left">◀</span>
+            <span class="dir-marker dir-right">▶</span>
+          </div>
+          <div id="stick-puck" class="stick-puck"></div>
+        </div>
+      </section>
+
+      <!-- Écran principal 320x224 -->
+      <section class="screen-stage">
+        <div class="screen-wrapper" id="screen-wrapper">
+          <canvas id="screen" width="320" height="224" aria-label="Écran Neo Pétanque"></canvas>
+          <div class="crt-overlay" aria-hidden="true"></div>
+
+          <button id="audio-unlock-banner" class="audio-banner hidden" type="button">
+            🔊 Appuyez pour activer le son &amp; le plein écran
+          </button>
+
+          <div id="xbox-hint-banner" class="xbox-hint hidden" role="status">
+            <span>🎮 <strong>Xbox Edge</strong> : appuyez sur <kbd>☰</kbd> → <em>Utiliser les contrôles de jeu</em></span>
+            <button id="btn-xbox-hint-close" class="xbox-hint-close" type="button" aria-label="Fermer">✕</button>
+          </div>
+
+          <div id="screen-overlay" class="screen-overlay">
+            <div class="overlay-card">
+              <div class="neo-logo-mini">NEO PÉTANQUE · WEBASSEMBLY 60 FPS</div>
+              <h2 id="overlay-title">Chargement…</h2>
+              <p id="overlay-desc">Chargement du moteur natif WebAssembly, des sprites et de l’audio.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bouton START / PAUSE en portrait -->
+      <section class="portrait-sys-row" aria-label="Bouton Start">
+        <button class="sys-touch-btn sys-start" data-btn="START" type="button">START / PAUSE</button>
+      </section>
+
+      <!-- Boutons tactiles droite (mobile) -->
+      <section class="pad-side pad-right" id="pad-right" aria-label="Boutons A B C D">
+        <div class="neo-buttons" id="neo-buttons">
+          <button class="neo-btn btn-a" data-btn="A" type="button">A</button>
+          <button class="neo-btn btn-b" data-btn="B" type="button">B</button>
+          <button class="neo-btn btn-c" data-btn="C" type="button">C</button>
+          <button class="neo-btn btn-d" data-btn="D" type="button">D</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Modale d'aide rapide -->
+    <div id="help-modal" class="help-modal hidden" role="dialog" aria-modal="true" aria-label="Commandes">
+      <div class="help-card">
+        <div class="help-header">
+          <h2>Commandes Neo Pétanque</h2>
+          <button id="btn-help-close" class="hud-btn" type="button" aria-label="Fermer">✕</button>
+        </div>
+        <ul class="key-list">
+          <li><span>Visée / Menu</span><span>Stick / Croix · <kbd>↑↓←→</kbd> · <kbd>ZQSD</kbd></span></li>
+          <li><span><strong>A</strong> · Valider / Jauge</span><span>Xbox/TV <kbd>A</kbd> · <kbd>J</kbd> / <kbd>W</kbd> / <kbd>Entrée</kbd></span></li>
+          <li><span><strong>B</strong> · Type de lancer / Retour</span><span>Xbox/TV <kbd>B</kbd> · <kbd>K</kbd> / <kbd>X</kbd> / <kbd>Échap</kbd></span></li>
+          <li><span><strong>C</strong> · Effet (Gauche/Droite/Rétro)</span><span>Xbox/TV <kbd>X</kbd> · <kbd>L</kbd> / <kbd>C</kbd></span></li>
+          <li><span><strong>D</strong> · Saut rapide sur cible</span><span>Xbox/TV <kbd>Y</kbd> · <kbd>I</kbd> / <kbd>V</kbd></span></li>
+          <li><span><strong>START</strong> · Démarrer / Pause</span><span>Xbox/TV <kbd>☰</kbd> · <kbd>Entrée</kbd> / <kbd>Espace</kbd></span></li>
+          <li><span>2 Joueurs</span><span>2 manettes USB / Bluetooth (Smart TV, Xbox, PC)</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script src="core/neopetanque.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

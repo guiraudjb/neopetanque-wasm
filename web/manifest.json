@@ -1,0 +1,10 @@
+{
+  "name": "Neo Pétanque",
+  "short_name": "Neo Pétanque",
+  "description": "Jeu de pétanque pseudo-3D 60 FPS en WebAssembly natif (Smart TV LG, Xbox, Mobile, PC)",
+  "start_url": ".",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#07090f",
+  "theme_color": "#07090f"
+}
